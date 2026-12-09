@@ -204,7 +204,11 @@ def export(
     doc = None
     try:
         app = find_wps(doc_type)
-        app.Visible = False  # 后台运行
+        try:
+            app.Visible = False  # 后台运行
+        except Exception:
+            # 某些 WPS 版本/演示组件不允许设置 Visible，忽略后继续导出
+            pass
 
         doc = create_document(app, doc_type)
         _fill_document(doc, project, doc_type)
@@ -471,7 +475,11 @@ def _fill_impress(doc, project: Dict[str, Any]) -> None:
 
     for si, slide_data in enumerate(slides):
         if si == 0:
-            slide = doc.Slides(1)
+            try:
+                slide = doc.Slides(1)
+            except Exception:
+                # WPS 演示新建文档可能没有默认幻灯片
+                slide = doc.Slides.Add(1, 2)  # ppLayoutText = 2
         else:
             slide = doc.Slides.Add(si + 1, 2)  # ppLayoutText = 2
 
